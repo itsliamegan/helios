@@ -23,5 +23,5 @@ The available components are:
 - [Form validation](packages/framework/src/helios/form/)
 - [Database-backed sessions](packages/framework/src/helios/session/)
 - [Authentication](packages/framework/src/helios/auth/)
+- [S3 and filesystem storage](packages/framework/src/helios/storage/)
 - [Rate limiting](packages/framework/src/helios/limit/)
-- [File storage](packages/framework/src/helios/storage/)
