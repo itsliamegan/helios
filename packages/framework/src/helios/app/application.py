@@ -117,4 +117,10 @@ class Provider(ABC):
 
 @dataclass
 class Config:
+	"""The application's own settings.
+
+	`max_content_length` is the largest multipart request body, in bytes.
+	"""
+
 	base_url: URL | None = None
+	max_content_length: int = 10_000_000

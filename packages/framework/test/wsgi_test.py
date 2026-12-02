@@ -28,7 +28,7 @@ from helios.wsgi.test import TestClient
 def test_adapts_method():
 	env = EnvironBuilder(method="GET").get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.method, Method.GET)
 
@@ -37,13 +37,13 @@ def test_rejects_unsupported_method():
 	env = EnvironBuilder(method="OPTIONS").get_environ()
 
 	with assert_raises(UnsupportedMethodError):
-		RequestAdapter(env).adapt()
+		RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 
 def test_adapts_url():
 	env = EnvironBuilder(path="/search?q=Intro").get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.url.path, "/search")
 	assert_eq(req.url.query.all("q"), ["Intro"])
@@ -55,7 +55,7 @@ def test_adapts_absolute_url():
 		base_url="https://example.com:8443/blog/",
 	).get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(str(req.url), "https://example.com:8443/blog/posts/")
 
@@ -66,7 +66,7 @@ def test_adapts_url_as_sent():
 		query_string="q=a%20b+c&flag&check=%E2%9C%93",
 	).get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.url.path, "/posts/caf%C3%A9%20intro")
 	assert_eq(str(req.url.query), "q=a%20b+c&flag&check=%E2%9C%93")
@@ -77,13 +77,13 @@ def test_rejects_invalid_host():
 	env = EnvironBuilder(headers=[("Host", "exa mple.com")]).get_environ()
 
 	with assert_raises(BadRequestError):
-		RequestAdapter(env).adapt()
+		RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 
 def test_adapts_repeated_query_values():
 	env = EnvironBuilder(path="/search?tag=news&tag=politics").get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.url.query.all("tag"), ["news", "politics"])
 
@@ -91,7 +91,7 @@ def test_adapts_repeated_query_values():
 def test_adapts_blank_query_value():
 	env = EnvironBuilder(path="/search?q=").get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.url.query.first("q"), "")
 
@@ -101,7 +101,7 @@ def test_adapts_headers():
 		headers=[("Accept", "text/html"), ("User-Agent", "Mozilla/5.0")]
 	).get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(str(req.headers["Accept"]), "text/html")
 	assert_eq(str(req.headers["User-Agent"]), "Mozilla/5.0")
@@ -111,7 +111,7 @@ def test_adapts_headers():
 def test_adapts_content_info():
 	env = EnvironBuilder(content_type="text/html", content_length=100).get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(str(req.headers["Content-Type"]), "text/html")
 	assert_eq(str(req.headers["Content-Length"]), "100")
@@ -120,7 +120,7 @@ def test_adapts_content_info():
 def test_adapts_form_input():
 	env = EnvironBuilder(data={"content": "An interesting article."}).get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.input.first("content"), "An interesting article.")
 
@@ -129,7 +129,7 @@ def test_rejects_form_input_over_memory_limit():
 	env = EnvironBuilder(data={"content": "x" * 500_001}).get_environ()
 
 	with assert_raises(ContentTooLargeError):
-		RequestAdapter(env).adapt()
+		RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 
 def test_rejects_multipart_input_over_part_limit():
@@ -138,7 +138,7 @@ def test_rejects_multipart_input_over_part_limit():
 	env = builder.get_environ()
 
 	with assert_raises(ContentTooLargeError):
-		RequestAdapter(env).adapt()
+		RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 
 def test_adapts_multipart_input_and_files():
@@ -149,7 +149,7 @@ def test_adapts_multipart_input_and_files():
 		}
 	).get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.input.all("title"), ["Summer"])
 	(photo,) = req.files.all("photo")
@@ -169,12 +169,32 @@ def test_adapts_repeated_multipart_input_and_files():
 		}
 	).get_environ()
 
-	req = RequestAdapter(env).adapt()
+	req = RequestAdapter(env, max_content_length=10_000_000).adapt()
 
 	assert_eq(req.input.all("tag"), ["summer", "holiday"])
 	photos = req.files.all("photo")
 	assert_eq([photo.content for photo in photos], [b"first", b"second"])
 	assert_eq([photo.filename for photo in photos], ["first.jpg", "second.jpg"])
+
+
+def test_adapts_multipart_body_at_content_limit():
+	env = EnvironBuilder(
+		data={"photo": (BytesIO(b"image bytes"), "beach.jpg", "image/jpeg")}
+	).get_environ()
+
+	req = RequestAdapter(env, max_content_length=int(env["CONTENT_LENGTH"])).adapt()
+
+	assert "photo" in req.files
+
+
+def test_rejects_multipart_body_over_content_limit():
+	env = EnvironBuilder(
+		data={"photo": (BytesIO(b"image bytes"), "beach.jpg", "image/jpeg")}
+	).get_environ()
+	max_content_length = int(env["CONTENT_LENGTH"]) - 1
+
+	with assert_raises(ContentTooLargeError):
+		RequestAdapter(env, max_content_length=max_content_length).adapt()
 
 
 def test_adapts_res():
@@ -280,6 +300,26 @@ def test_renders_adaptation_errors_like_the_kernel():
 		assert_eq(res.status_code, status.code)
 		assert_eq(res.text, str(status))
 		assert_eq(res.headers["Content-Length"], str(len(str(status))))
+
+
+def test_application_limits_multipart_body():
+	def upload(req, ctx):
+		return Response.empty()
+
+	app = Application(
+		helios.app.Config(max_content_length=100),
+		Router([Route.post("/photos", upload)]),
+		[],
+	)
+	app.boot()
+	client = TestClient(app)
+
+	res = client.post(
+		"/photos",
+		form={"photo": (BytesIO(b"x" * 1_000), "beach.jpg", "image/jpeg")},
+	)
+
+	assert_eq(res.status_code, Status.CONTENT_TOO_LARGE.code)
 
 
 def test_client_routes_get_and_exposes_response():

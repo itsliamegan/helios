@@ -54,12 +54,14 @@ class RequestAdapter:
 	"""Builds a request from a WSGI environment.
 
 	Form data is parsed only from URL-encoded and multipart bodies. A
-	URL-encoded body is limited to 500 KB, and a multipart body to 1,000 parts
-	and 500 KB of fields other than files. Uploaded files have no size limit.
+	URL-encoded body is limited to 500 KB. A multipart body is limited to
+	`max_content_length` bytes, 1,000 parts, and 500 KB of fields other than
+	files.
 	"""
 
-	def __init__(self, environment: WSGIEnvironment):
+	def __init__(self, environment: WSGIEnvironment, max_content_length: int):
 		self.environment = environment
+		self.max_content_length = max_content_length
 
 	def adapt(self) -> Request:
 		input, files = self.data()
@@ -112,11 +114,10 @@ class RequestAdapter:
 		}:
 			return Input(), Files()
 
-		max_content_length: int | None
 		if mime_type == "application/x-www-form-urlencoded":
 			max_content_length = 500_000
 		else:
-			max_content_length = None
+			max_content_length = self.max_content_length
 
 		parser = FormDataParser(
 			max_form_memory_size=500_000,
