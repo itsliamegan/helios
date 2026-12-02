@@ -1,6 +1,7 @@
 from luna.test.assertion import (
 	assert_eq,
 	assert_in,
+	assert_not_eq,
 	assert_not_in,
 	assert_raises,
 )
@@ -103,6 +104,32 @@ def test_rejects_inconsistent_url_components():
 		URL("/", scheme="https", host="example.com", password="secret")
 	with assert_raises(ValueError):
 		URL("posts/")
+
+
+def test_parsed_url_equals_built_url_with_same_components():
+	parsed = URL.parse("https://example.com/search?q=today#results")
+	built = URL(
+		"/search",
+		Query({"q": "today"}),
+		scheme="https",
+		host="example.com",
+		fragment="results",
+	)
+
+	assert_eq(parsed, built)
+
+
+def test_urls_differing_as_written_are_unequal():
+	lowercase = URL.parse("https://example.com/posts/")
+	uppercase = URL.parse("https://Example.com/posts/")
+
+	assert_not_eq(lowercase, uppercase)
+
+
+def test_url_is_unequal_to_its_text():
+	url = URL("/about")
+
+	assert_not_eq(url, "/about")
 
 
 def test_reads_single_and_repeated_query_values():

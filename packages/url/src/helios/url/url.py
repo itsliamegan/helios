@@ -12,6 +12,8 @@ class URL:
 
 	A relative URL has only a path and a query, and an absolute URL also has a
 	scheme and a host.
+
+	Two URLs are equal when they print the same.
 	"""
 
 	def __init__(
@@ -92,6 +94,12 @@ class URL:
 			if char.isspace() or not char.isprintable():
 				return False
 		return True
+
+	def __eq__(self, other: object) -> bool:
+		if isinstance(other, URL):
+			return str(self) == str(other)
+		else:
+			return NotImplemented
 
 	def __str__(self) -> str:
 		res = ""
