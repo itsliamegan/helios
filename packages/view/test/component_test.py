@@ -418,7 +418,7 @@ def test_rejects_props_named_like_component_members():
 	with assert_raises(ComponentError):
 
 		class Wrapper(Component):
-			template: str = "wrapper"  # ty: ignore[invalid-attribute-override]
+			template: str = "wrapper"  # ty: ignore[incompatible-attribute-override]
 
 	with assert_raises(ComponentError):
 

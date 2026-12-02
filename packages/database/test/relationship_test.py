@@ -617,12 +617,12 @@ def test_rejects_relationships_with_reserved_names():
 	with assert_raises(ModelError):
 
 		class Shadow(Model):
-			id: Author = belongs_to("author_id")  # ty: ignore[invalid-attribute-override]
+			id: Author = belongs_to("author_id")  # ty: ignore[incompatible-attribute-override]
 			author_id: UUID
 
 	with assert_raises(ModelError):
 
 		class Meta(Model):
-			relationships: list[Tagging] = has_many(  # ty: ignore[invalid-attribute-override]
+			relationships: list[Tagging] = has_many(  # ty: ignore[incompatible-attribute-override]
 				"post_id"
 			)

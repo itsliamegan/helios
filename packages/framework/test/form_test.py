@@ -268,7 +268,7 @@ def test_rejects_names_form_uses():
 	with assert_raises(FormError):
 
 		class DeclaredForm(Form):
-			validate: str  # ty: ignore[invalid-attribute-override]
+			validate: str  # ty: ignore[incompatible-attribute-override]
 
 	with assert_raises(FormError):
 

@@ -222,7 +222,7 @@ def test_rejects_attributes_named_like_model_metadata():
 	with assert_raises(ModelError):
 
 		class Annotated(Model):
-			columns: str  # ty: ignore[invalid-attribute-override]
+			columns: str  # ty: ignore[incompatible-attribute-override]
 
 	with assert_raises(ModelError):
 
@@ -234,7 +234,7 @@ def test_rejects_attributes_named_like_model_members():
 	with assert_raises(ModelError):
 
 		class Annotated(Model):
-			hydrate: str  # ty: ignore[invalid-attribute-override]
+			hydrate: str  # ty: ignore[incompatible-attribute-override]
 
 	with assert_raises(ModelError):
 
