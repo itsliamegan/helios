@@ -60,11 +60,14 @@ class Driver(Driver):
 			raise DriverError("delete", error) from error
 
 	def keys(self, prefix: str) -> list[str]:
+		def refuse(error: OSError):
+			raise error
+
 		keys = []
 		try:
 			# Pass `on_error` to error on a directory that cannot be read instead
 			# of skipping it.
-			for directory, _, files in self.directory.walk(on_error=self.refuse):
+			for directory, _, files in self.directory.walk(on_error=refuse):
 				for file in files:
 					if not file.startswith("."):
 						path = Path(directory, file).relative_to(self.directory)
@@ -73,9 +76,6 @@ class Driver(Driver):
 		except OSError as error:
 			raise DriverError("listing", error) from error
 		return sorted(keys)
-
-	def refuse(self, error: OSError):
-		raise error
 
 
 @dataclass
