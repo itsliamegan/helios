@@ -24,3 +24,4 @@ The available components are:
 - [Database-backed sessions](packages/framework/src/helios/session/)
 - [Authentication](packages/framework/src/helios/auth/)
 - [Rate limiting](packages/framework/src/helios/limit/)
+- [File storage](packages/framework/src/helios/storage/)
