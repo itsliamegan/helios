@@ -14,10 +14,8 @@ from .driver import Driver
 class Driver(Driver):
 	"""Stores content in a bucket of an S3-compatible service.
 
-	An invalid `endpoint` raises `ValueError` when the driver is built. Each of
-	a request's `attempts` fails when the service makes no progress for
-	`timeout`. A transfer that keeps making progress has no time limit, and a
-	download that fails partway is not attempted again.
+	A request makes at most `attempts` number of attempts, failing if a request
+	is active for longer than `timeout`.
 	"""
 
 	def __init__(
@@ -38,18 +36,11 @@ class Driver(Driver):
 			aws_secret_access_key=secret_access_key,
 			region_name=region,
 			config=ClientConfig(
-				# The connect timeout also limits each wait while sending content.
 				connect_timeout=timeout.total_seconds(),
 				read_timeout=timeout.total_seconds(),
 				retries={"mode": "standard", "total_max_attempts": attempts},
 			),
 		)
-
-	def put(self, key: str, content: bytes):
-		try:
-			self.client.put_object(Bucket=self.bucket, Key=key, Body=content)
-		except (BotoCoreError, ClientError) as error:
-			raise DriverError("put", error) from error
 
 	def get(self, key: str) -> bytes:
 		try:
@@ -59,6 +50,12 @@ class Driver(Driver):
 			raise KeyNotFoundError(key) from error
 		except (BotoCoreError, ClientError) as error:
 			raise DriverError("get", error) from error
+
+	def put(self, key: str, content: bytes):
+		try:
+			self.client.put_object(Bucket=self.bucket, Key=key, Body=content)
+		except (BotoCoreError, ClientError) as error:
+			raise DriverError("put", error) from error
 
 	def delete(self, key: str):
 		try:

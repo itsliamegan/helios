@@ -7,11 +7,7 @@ from .driver import Driver, filesystem, s3
 
 
 class Provider(Provider):
-	"""Provides each bucket by its type.
-
-	Buckets and their drivers are built while registering, so a bucket that
-	cannot be built stops the application from starting.
-	"""
+	"""Provides each bucket by its type."""
 
 	def __init__(self, buckets: Mapping[type[Bucket], filesystem.Config | s3.Config]):
 		self.buckets = buckets
