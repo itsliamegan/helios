@@ -1,6 +1,8 @@
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+import magic
+
 
 @dataclass(init=False)
 class Files:
@@ -27,10 +29,19 @@ class Files:
 		return name in self.items
 
 
-@dataclass
+@dataclass(init=False)
 class File:
-	"""An uploaded file including its name, contents, and file type."""
+	"""An uploaded file including its name, contents, and file type.
+
+	`content_type` is detected from `content` alone. The type the browser sent
+	is not kept.
+	"""
 
 	content: bytes
 	filename: str
 	content_type: str
+
+	def __init__(self, content: bytes, filename: str):
+		self.content = content
+		self.filename = filename
+		self.content_type = magic.from_buffer(content, mime=True)

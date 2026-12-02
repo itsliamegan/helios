@@ -325,10 +325,10 @@ def test_assigns_cookie_object():
 
 
 def test_stores_uploaded_files():
-	avatar = File(b"image bytes", "avatar.png", "image/png")
+	avatar = File(b"image bytes", "avatar.png")
 	attachments = [
-		File(b"first", "first.txt", "text/plain"),
-		File(b"second", "second.txt", "text/plain"),
+		File(b"first", "first.txt"),
+		File(b"second", "second.txt"),
 	]
 	files = Files({"avatar": avatar, "attachments": attachments})
 
@@ -337,6 +337,12 @@ def test_stores_uploaded_files():
 	assert_eq(files.all("avatar"), [avatar])
 	assert_is(files.first("attachments"), attachments[0])
 	assert_eq(files.all("attachments"), attachments)
+
+
+def test_detects_content_type_from_content_alone():
+	file = File(b"%PDF-1.7\n", "report.txt")
+
+	assert_eq(file.content_type, "application/pdf")
 
 
 def test_reads_missing_files_as_empty():

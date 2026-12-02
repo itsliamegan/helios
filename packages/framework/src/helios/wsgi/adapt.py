@@ -133,12 +133,7 @@ class RequestAdapter:
 		file_items: dict[str, list[File]] = {}
 		for name, storages in uploads.lists():
 			file_items[name] = [
-				File(
-					storage.read(),
-					storage.filename or "",
-					storage.content_type or "application/octet-stream",
-				)
-				for storage in storages
+				File(storage.read(), storage.filename or "") for storage in storages
 			]
 
 		return Input(input_items), Files(file_items)

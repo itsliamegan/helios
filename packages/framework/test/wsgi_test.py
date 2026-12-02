@@ -145,7 +145,11 @@ def test_adapts_multipart_input_and_files():
 	env = EnvironBuilder(
 		data={
 			"title": "Summer",
-			"photo": (BytesIO(b"image bytes"), "beach.jpg", "image/jpeg"),
+			"photo": (
+				BytesIO(b"\xff\xd8\xff\xe0\x00\x10JFIF\x00"),
+				"beach.jpg",
+				"application/octet-stream",
+			),
 		}
 	).get_environ()
 
@@ -153,7 +157,7 @@ def test_adapts_multipart_input_and_files():
 
 	assert_eq(req.input.all("title"), ["Summer"])
 	(photo,) = req.files.all("photo")
-	assert_eq(photo.content, b"image bytes")
+	assert_eq(photo.content, b"\xff\xd8\xff\xe0\x00\x10JFIF\x00")
 	assert_eq(photo.filename, "beach.jpg")
 	assert_eq(photo.content_type, "image/jpeg")
 
@@ -399,7 +403,7 @@ def test_client_uploads_files():
 		photo = req.files.first("photo")
 		return Response.text(
 			f"{req.input.first("caption")}|{photo.filename}|{photo.content_type}|"
-			f"{photo.content.decode()}"
+			f"{len(photo.content)}"
 		)
 
 	client = make_client([Route.post("/photos", upload)])
@@ -408,11 +412,15 @@ def test_client_uploads_files():
 		"/photos",
 		form={
 			"caption": "Beach",
-			"photo": (BytesIO(b"image bytes"), "beach.jpg", "image/jpeg"),
+			"photo": (
+				BytesIO(b"\xff\xd8\xff\xe0\x00\x10JFIF\x00"),
+				"beach.jpg",
+				"image/jpeg",
+			),
 		},
 	)
 
-	assert_eq(res.text, "Beach|beach.jpg|image/jpeg|image bytes")
+	assert_eq(res.text, "Beach|beach.jpg|image/jpeg|11")
 
 
 def test_client_downloads_files():
