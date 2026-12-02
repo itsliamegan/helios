@@ -425,7 +425,7 @@ def test_client_downloads_files():
 
 	assert_eq(res.data, b"\x00\xff")
 	assert_eq(res.headers["Content-Type"], "application/octet-stream")
-	assert_eq(res.headers["Content-Disposition"], 'attachment; filename="data.bin"')
+	assert_eq(res.headers["Content-Disposition"], "attachment; filename=data.bin")
 	assert_eq(res.headers["Content-Length"], "2")
 
 

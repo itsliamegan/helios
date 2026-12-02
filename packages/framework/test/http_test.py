@@ -41,9 +41,42 @@ def test_creates_file_response():
 	assert_eq(str(response.headers["Content-Type"]), "application/pdf")
 	assert_eq(
 		str(response.headers["Content-Disposition"]),
-		'attachment; filename="report.pdf"',
+		"attachment; filename=report.pdf",
 	)
 	assert_eq(str(response.headers["Content-Length"]), "2")
+	assert_eq(str(response.headers["X-Content-Type-Options"]), "nosniff")
+
+
+def test_creates_inline_file_response():
+	response = Response.file(
+		b"\x00\xff",
+		"report.pdf",
+		"application/pdf",
+		inline=True,
+	)
+
+	assert_eq(
+		str(response.headers["Content-Disposition"]),
+		"inline; filename=report.pdf",
+	)
+
+
+def test_escapes_quotes_in_file_name():
+	response = Response.file(b"\x00\xff", 'The "final" draft.pdf', "application/pdf")
+
+	assert_eq(
+		str(response.headers["Content-Disposition"]),
+		'attachment; filename="The \\"final\\" draft.pdf"',
+	)
+
+
+def test_encodes_non_ascii_file_name():
+	response = Response.file(b"\x00\xff", "café.pdf", "application/pdf")
+
+	assert_eq(
+		str(response.headers["Content-Disposition"]),
+		"attachment; filename=cafe.pdf; filename*=UTF-8''caf%C3%A9.pdf",
+	)
 
 
 def test_creates_events_response():
