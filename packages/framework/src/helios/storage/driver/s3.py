@@ -14,8 +14,8 @@ from .driver import Driver
 class Driver(Driver):
 	"""Stores content in a bucket of an S3-compatible service.
 
-	A request makes at most `attempts` number of attempts, failing if a request
-	is active for longer than `timeout`.
+	A request makes at most `attempts` attempts. An attempt fails when the
+	service sends nothing for `timeout`.
 	"""
 
 	def __init__(
