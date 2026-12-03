@@ -20,9 +20,11 @@ class Application(helios.app.Application):
 		environment: WSGIEnvironment,
 		start_response: StartResponse,
 	) -> Iterable[bytes]:
-		config = self.container.get(helios.app.Config)
 		try:
-			request = RequestAdapter(environment, config.max_content_length).adapt()
+			request = RequestAdapter(
+				environment,
+				self.config.max_content_length,
+			).adapt()
 		except HTTPError as error:
 			response = self.rescues.render(error)
 		else:

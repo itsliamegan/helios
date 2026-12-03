@@ -31,6 +31,7 @@ class Application:
 	):
 		middlewares = middlewares or []
 
+		self.config = config
 		self.container = Container()
 		self.providers = list(providers)
 		self.middlewares = Middlewares(middlewares)
