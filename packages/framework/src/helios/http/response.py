@@ -67,7 +67,7 @@ class Response:
 			names = {"filename": filename}
 		except UnicodeEncodeError:
 			# If the filename is UTF-8, create an ASCII version by normalizing it
-			# according to Unicode's comparability form.
+			# according to Unicode's compatibility form.
 			ascii = unicodedata.normalize("NFKD", filename)
 			ascii = ascii.encode("ascii", "ignore").decode("ascii")
 			# Percent encode non-ASCII text, excluding the characters exempted by
