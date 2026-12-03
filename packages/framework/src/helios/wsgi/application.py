@@ -21,7 +21,10 @@ class Application(helios.app.Application):
 		start_response: StartResponse,
 	) -> Iterable[bytes]:
 		try:
-			request = RequestAdapter(environment).adapt()
+			request = RequestAdapter(
+				environment,
+				self.config.max_content_length,
+			).adapt()
 		except HTTPError as error:
 			response = self.rescues.render(error)
 		else:

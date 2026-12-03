@@ -53,7 +53,7 @@ class Serve(Command):
 		Each option overrides its part of the base URL.
 		"""
 
-		base_url = self.application.container.get(helios.app.Config).base_url
+		base_url = self.application.config.base_url
 		if base_url is None:
 			self.fail("the application has no base URL")
 

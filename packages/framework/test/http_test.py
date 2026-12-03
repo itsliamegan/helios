@@ -41,9 +41,42 @@ def test_creates_file_response():
 	assert_eq(str(response.headers["Content-Type"]), "application/pdf")
 	assert_eq(
 		str(response.headers["Content-Disposition"]),
-		'attachment; filename="report.pdf"',
+		"attachment; filename=report.pdf",
 	)
 	assert_eq(str(response.headers["Content-Length"]), "2")
+	assert_eq(str(response.headers["X-Content-Type-Options"]), "nosniff")
+
+
+def test_creates_inline_file_response():
+	response = Response.file(
+		b"\x00\xff",
+		"report.pdf",
+		"application/pdf",
+		disposition="inline",
+	)
+
+	assert_eq(
+		str(response.headers["Content-Disposition"]),
+		"inline; filename=report.pdf",
+	)
+
+
+def test_escapes_quotes_in_file_name():
+	response = Response.file(b"\x00\xff", 'The "final" draft.pdf', "application/pdf")
+
+	assert_eq(
+		str(response.headers["Content-Disposition"]),
+		'attachment; filename="The \\"final\\" draft.pdf"',
+	)
+
+
+def test_encodes_non_ascii_file_name():
+	response = Response.file(b"\x00\xff", "café.pdf", "application/pdf")
+
+	assert_eq(
+		str(response.headers["Content-Disposition"]),
+		"attachment; filename=cafe.pdf; filename*=UTF-8''caf%C3%A9.pdf",
+	)
 
 
 def test_creates_events_response():
@@ -292,10 +325,10 @@ def test_assigns_cookie_object():
 
 
 def test_stores_uploaded_files():
-	avatar = File(b"image bytes", "avatar.png", "image/png")
+	avatar = File(b"image bytes", "avatar.png")
 	attachments = [
-		File(b"first", "first.txt", "text/plain"),
-		File(b"second", "second.txt", "text/plain"),
+		File(b"first", "first.txt"),
+		File(b"second", "second.txt"),
 	]
 	files = Files({"avatar": avatar, "attachments": attachments})
 
@@ -304,6 +337,12 @@ def test_stores_uploaded_files():
 	assert_eq(files.all("avatar"), [avatar])
 	assert_is(files.first("attachments"), attachments[0])
 	assert_eq(files.all("attachments"), attachments)
+
+
+def test_detects_content_type_from_content_alone():
+	file = File(b"%PDF-1.7\n", "report.txt")
+
+	assert_eq(file.content_type, "application/pdf")
 
 
 def test_reads_missing_files_as_empty():
