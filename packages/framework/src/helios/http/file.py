@@ -33,8 +33,8 @@ class Files:
 class File:
 	"""An uploaded file including its name, contents, and file type.
 
-	`content_type` is detected from `content` alone. The type the browser sent
-	is not kept.
+	`content_type` is detected from `content`. The type the browser sent is
+	ignored.
 	"""
 
 	content: bytes

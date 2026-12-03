@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Self
+from typing import Literal, Self
 import unicodedata
 from urllib.parse import quote
 
@@ -54,28 +54,27 @@ class Response:
 		content: bytes,
 		filename: str,
 		content_type: str,
-		inline: bool = False,
+		disposition: Literal["inline", "attachment"] = "attachment",
 	) -> Self:
 		"""Build a response that sends `content` as a file named `filename`.
 
-		The browser displays the file when `inline` is true and downloads it
-		otherwise. It never substitutes a content type of its own.
+		The browser displays the file when `disposition` is `inline` and
+		downloads it when `disposition` is `attachment`.
 		"""
 
 		try:
 			filename.encode("ascii")
-		except UnicodeEncodeError:
-			# Browsers that understand `filename*` prefer it, so `filename` only
-			# needs to be a readable ASCII stand-in.
-			fallback = unicodedata.normalize("NFKD", filename)
-			fallback = fallback.encode("ascii", "ignore").decode("ascii")
-			# The safe characters are RFC 5987's attr-chars.
-			encoded = quote(filename, safe="!#$&+-.^_`|~")
-			names = {"filename": fallback, "filename*": f"UTF-8''{encoded}"}
-		else:
 			names = {"filename": filename}
+		except UnicodeEncodeError:
+			# If the filename is UTF-8, create an ASCII version by normalizing it
+			# according to Unicode's comparability form.
+			ascii = unicodedata.normalize("NFKD", filename)
+			ascii = ascii.encode("ascii", "ignore").decode("ascii")
+			# Percent encode non-ASCII text, excluding the characters exempted by
+			# RFC 5987.
+			percent_encoded = quote(filename, safe="!#$&+-.^_`|~")
+			names = {"filename": ascii, "filename*": f"UTF-8''{percent_encoded}"}
 
-		disposition = "inline" if inline else "attachment"
 		return cls(
 			Status.OK,
 			Headers(

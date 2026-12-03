@@ -52,7 +52,7 @@ def test_creates_inline_file_response():
 		b"\x00\xff",
 		"report.pdf",
 		"application/pdf",
-		inline=True,
+		disposition="inline",
 	)
 
 	assert_eq(
