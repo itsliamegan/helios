@@ -71,7 +71,6 @@ class Bundler:
 
 			result = subprocess.run(
 				command,
-				cwd=self.root,
 				capture_output=True,
 				text=True,
 				check=False,
@@ -85,12 +84,12 @@ class Bundler:
 		files = []
 		for key, value in outputs.items():
 			# esbuild reports outputs and entry points relative to its working
-			# directory, which is the root.
-			file = Path(self.root, key).resolve().relative_to(output.resolve())
+			# directory, which is the current directory.
+			file = Path(key).resolve().relative_to(output.resolve())
 			files.append(file)
 
 			if "entryPoint" in value:
-				entry = Path(self.root, value["entryPoint"]).resolve()
+				entry = Path(value["entryPoint"]).resolve()
 
 				# esbuild writes a script's imported stylesheets to a file of
 				# their own, so the script no longer compiles to one file.

@@ -1,3 +1,4 @@
+from contextlib import chdir
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -95,6 +96,30 @@ def test_compiles_script_entry():
 		assert_that(script.startswith("scripts/main-"))
 		assert_eq(compiled.files, [Path(script)])
 		assert_in(message, Path(output, script).read_text())
+
+
+def test_compiles_with_relative_root():
+	with TemporaryDirectory() as directory:
+		Path(directory, "site").mkdir()
+		project(str(Path(directory, "site")))
+		message = uuid4().hex
+		write(
+			Path(directory, "site", "assets", "scripts", "main.js"),
+			f'console.log("{message}");',
+		)
+
+		with chdir(directory):
+			compiled = Bundler(Path("site")).compile(
+				Path("site", "assets"),
+				output=Path("site", "public", "assets"),
+				scripts=["main"],
+				styles=[],
+				minify=False,
+				sourcemap=False,
+			)
+
+		script = compiled.manifest.scripts["main"]
+		assert_that(Path(directory, "site", "public", "assets", script).exists())
 
 
 def test_compiles_style_entry():
