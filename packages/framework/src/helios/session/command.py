@@ -12,11 +12,7 @@ MIGRATION_FILE = Path(Path(__file__).parent, "skeleton", "create_sessions.sql")
 
 
 class MakeMigration(Command):
-	"""Write the migration that creates the session table.
-
-	The migration takes the next number in the migrations directory, and the
-	application owns it from then on.
-	"""
+	"""Write the migration that creates the session table."""
 
 	name = "sessions:migration"
 
