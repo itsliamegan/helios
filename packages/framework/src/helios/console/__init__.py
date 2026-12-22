@@ -8,7 +8,12 @@ import helios.wsgi.command
 
 from .new import New
 
-__all__ = ["New", "Program"]
+__all__ = ["Helios", "New", "Program"]
+
+
+class Helios(Program):
+	name = "helios"
+	commands = (New,)
 
 
 class Program(Program):

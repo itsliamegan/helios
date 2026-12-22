@@ -5,9 +5,8 @@ from tempfile import TemporaryDirectory
 
 from luna.test.assertion import assert_eq, assert_raises
 
-from helios.__main__ import Helios
 import helios.auth.command
-from helios.console import New
+from helios.console import Helios, New
 import helios.session.command
 
 

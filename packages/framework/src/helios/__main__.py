@@ -1,13 +1,6 @@
 import sys
 
-from luna.cli import Program
-
-from helios.console import New
-
-
-class Helios(Program):
-	name = "helios"
-	commands = (New,)
+from helios.console import Helios
 
 
 def main():
