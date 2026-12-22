@@ -6,3 +6,6 @@ dev = [
 
 [tool.uv.workspace]
 members = ["packages/*"]
+
+[tool.ty.src]
+exclude = ["packages/framework/src/helios/skeleton"]
