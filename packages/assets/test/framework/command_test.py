@@ -9,7 +9,7 @@ from helios.app import Application, Config
 from helios.assets import Manifest
 import helios.assets.config
 import helios.assets.provider
-from helios.console import Program
+from helios.console.program import Program
 from helios.routing import Router
 
 

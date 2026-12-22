@@ -1,6 +1,6 @@
 import sys
 
-from helios.console import Helios
+from helios.console.program import Helios
 
 
 def main():

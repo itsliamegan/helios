@@ -3,7 +3,7 @@
 import sys
 
 from helios.config import Environment
-from helios.console import Program
+from helios.console.program import Program
 
 from app.config import ENV_FILE
 from app.wsgi import Application
