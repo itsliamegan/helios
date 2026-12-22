@@ -383,7 +383,7 @@ wheels = [
 [[package]]
 name = "luna"
 version = "0.1.0"
-source = { git = "https://github.com/itsliamegan/luna?branch=main#1dcbc3f24458702785f12976f0c6ac9c01e77e7a" }
+source = { git = "https://github.com/itsliamegan/luna?branch=main#b05307d9a98601dd9fe9df93aad12a64f1e2b150" }
 
 [[package]]
 name = "markupsafe"
