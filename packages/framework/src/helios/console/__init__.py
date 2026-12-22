@@ -6,6 +6,10 @@ import helios.database.migration.command
 import helios.session.command
 import helios.wsgi.command
 
+from .new import New
+
+__all__ = ["New", "Program"]
+
 
 class Program(Program):
 	name = "helios"

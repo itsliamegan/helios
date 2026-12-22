@@ -1,0 +1,23 @@
+[project]
+name = "app"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+	"helios",
+	"luna",
+]
+
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
+
+[tool.uv.sources]
+helios = { git = "https://github.com/itsliamegan/helios", subdirectory = "packages/framework", branch = "main" }
+luna = { git = "https://github.com/itsliamegan/luna", branch = "main" }
