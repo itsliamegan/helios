@@ -1,8 +1,6 @@
-from typing import Any
+from luna.cli import option
 
-from luna.cli import Command, option
-
-from helios.app import Application
+from helios.console.command import Command
 from helios.database.error import DatabaseError
 
 from .migrator import Migrator
@@ -17,10 +15,6 @@ class Migrate(Command):
 		short="d",
 		help="report the migrations that would be applied without applying them",
 	)
-
-	def __init__(self, application: Application, **values: Any):
-		super().__init__(**values)
-		self.application = application
 
 	def run(self):
 		container = self.application.container
@@ -71,10 +65,6 @@ class Status(Command):
 	"""Report the database version and pending migrations."""
 
 	name = "migrate:status"
-
-	def __init__(self, application: Application, **values: Any):
-		super().__init__(**values)
-		self.application = application
 
 	def run(self):
 		container = self.application.container

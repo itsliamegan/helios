@@ -1,10 +1,7 @@
 from pathlib import Path
 import shutil
-from typing import Any
 
-from luna.cli import Command
-
-from helios.app import Application
+from helios.console.command import Command
 import helios.database
 from helios.database.migration import MigrationError, Migrations
 
@@ -15,10 +12,6 @@ class MakeMigration(Command):
 	"""Write the migration that creates the user table."""
 
 	name = "auth:migration"
-
-	def __init__(self, application: Application, **values: Any):
-		super().__init__(**values)
-		self.application = application
 
 	def run(self):
 		container = self.application.container

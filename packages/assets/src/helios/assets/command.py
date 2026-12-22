@@ -1,9 +1,6 @@
 from pathlib import Path
-from typing import Any
 
-from luna.cli import Command
-
-from helios.app import Application
+from helios.console.command import Command
 
 from .bundler import Bundler
 from .config import Config
@@ -14,10 +11,6 @@ class Compile(Command):
 	"""Compile the application's assets for a deploy."""
 
 	name = "assets:compile"
-
-	def __init__(self, application: Application, **values: Any):
-		super().__init__(**values)
-		self.application = application
 
 	def run(self):
 		container = self.application.container

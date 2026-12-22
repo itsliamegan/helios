@@ -9,7 +9,7 @@ from luna.test.assertion import assert_eq, assert_raises
 import helios.app
 from helios.app import Application
 from helios.auth.command import MIGRATION_FILE
-from helios.console import Program
+from helios.console.program import Program
 from helios.database import Config, Registry
 from helios.database.migration import Migrations, Migrator
 from helios.database.provider import Provider

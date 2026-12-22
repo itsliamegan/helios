@@ -2,15 +2,16 @@ from pathlib import Path
 import shlex
 import signal
 import sys
-from typing import Any
+from typing import cast
 
-from luna.cli import Command, option
+from luna.cli import option
 from watchfiles import Change, DefaultFilter, run_process
 from werkzeug.serving import run_simple
 
 import helios.app
 from helios.assets import Bundler, BundlerNotFoundError, CompileError
 import helios.assets.config
+from helios.console.command import Command
 import helios.view.config
 
 from .application import Application
@@ -33,10 +34,6 @@ class Serve(Command):
 		default=None,
 		help="bind this port instead of the base URL's",
 	)
-
-	def __init__(self, application: Application, **values: Any):
-		super().__init__(**values)
-		self.application = application
 
 	def run(self):
 		host, port = self.address()
@@ -76,7 +73,7 @@ class Serve(Command):
 		run_simple(
 			host,
 			port,
-			self.application,
+			cast(Application, self.application),
 			threaded=True,
 			static_files={"/": str(Path(root, "public"))},
 		)

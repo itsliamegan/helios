@@ -11,7 +11,7 @@ from watchfiles import Change
 import helios.app
 import helios.assets.config
 import helios.assets.provider
-from helios.console import Program
+from helios.console.program import Program
 from helios.routing import Router
 from helios.url import URL
 import helios.view.config
@@ -63,7 +63,7 @@ def failure(application: Application) -> tuple[int | str | None, str]:
 
 def test_child_runs_the_command_line_again_without_reloading():
 	script = f"bin/{uuid4().hex}.py"
-	serve = Serve(application())
+	serve = Serve(application())  # ty: ignore[too-many-positional-arguments]
 
 	with command_line([script, "serve"]):
 		child = serve.child()
@@ -101,7 +101,7 @@ def test_filter_ignores_python_files_in_ignored_directories():
 
 def test_serve_watches_the_views_directory_under_the_root():
 	root = Path("/", uuid4().hex)
-	serve = Serve(application(views=Path("app", "views")))
+	serve = Serve(application(views=Path("app", "views")))  # ty: ignore[too-many-positional-arguments]
 
 	filter = serve.filter(root)
 
@@ -110,7 +110,7 @@ def test_serve_watches_the_views_directory_under_the_root():
 
 def test_serve_watches_the_assets_directory_under_the_root():
 	root = Path("/", uuid4().hex)
-	serve = Serve(application(assets=Path("app", "assets")))
+	serve = Serve(application(assets=Path("app", "assets")))  # ty: ignore[too-many-positional-arguments]
 
 	filter = serve.filter(root)
 
@@ -118,7 +118,7 @@ def test_serve_watches_the_assets_directory_under_the_root():
 
 
 def test_serve_watches_no_directory_without_views():
-	serve = Serve(application())
+	serve = Serve(application())  # ty: ignore[too-many-positional-arguments]
 
 	filter = serve.filter(Path("/", uuid4().hex))
 

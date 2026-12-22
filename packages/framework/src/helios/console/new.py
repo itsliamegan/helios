@@ -1,9 +1,10 @@
 from pathlib import Path
 import shutil
 
-from luna.cli import Command, argument
+from luna.cli import argument
 
 import helios.auth.command
+from helios.console.command import Command
 import helios.session.command
 
 SKELETON_DIR = Path(Path(__file__).parent.parent, "skeleton")
