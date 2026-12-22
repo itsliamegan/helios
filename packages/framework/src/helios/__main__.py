@@ -1,10 +1,10 @@
 import sys
 
-from helios.console.program import Helios
+from helios.console.program import Program
 
 
 def main():
-	Helios.main(sys.argv)
+	Program.main(sys.argv)
 
 
 if __name__ == "__main__":

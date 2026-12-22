@@ -9,14 +9,10 @@ import helios.wsgi.command
 from .new import New
 
 
-class Helios(Program):
-	name = "helios"
-	commands = (New,)
-
-
 class Program(Program):
 	name = "helios"
 	commands = (
+		New,
 		helios.wsgi.command.Serve,
 		helios.assets.command.Compile,
 		helios.database.migration.command.Migrate,

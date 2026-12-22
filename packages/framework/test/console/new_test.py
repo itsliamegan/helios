@@ -5,9 +5,12 @@ from tempfile import TemporaryDirectory
 
 from luna.test.assertion import assert_eq, assert_raises
 
+import helios.app
+from helios.app import Application
 import helios.auth.command
 from helios.console.new import New
-from helios.console.program import Helios
+from helios.console.program import Program
+from helios.routing import Router
 import helios.session.command
 
 
@@ -62,6 +65,17 @@ def test_writes_migrations():
 def test_fails_when_directory_exists():
 	with TemporaryDirectory() as directory:
 		with redirect_stderr(StringIO()), assert_raises(SystemExit) as raised:
-			Helios.main(["new", directory])
+			Program.main(["new", directory])
 
 		assert_eq(raised.exception.code, 1)
+
+
+def test_accepts_application():
+	with TemporaryDirectory() as directory:
+		application = Path(directory, "app")
+
+		Program.main(
+			["new", str(application)], Application(helios.app.Config(), Router([]), [])
+		)
+
+		assert_eq(Path(application, "bin", "helios").is_file(), True)
