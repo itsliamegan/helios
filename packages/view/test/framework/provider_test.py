@@ -83,9 +83,12 @@ def test_provider_shares_assets_with_templates():
 			Path(dir, "public", "assets"),
 			scripts=["main"],
 			styles=[],
+			fonts=[],
 		)
 		assets.manifest.parent.mkdir(parents=True)
-		Manifest(scripts={"main": "scripts/main.js"}, styles={}).save(assets.manifest)
+		Manifest(scripts={"main": "scripts/main.js"}, styles={}, fonts={}).save(
+			assets.manifest
+		)
 
 		def index(request, context):
 			return context.get(Views).render("index")

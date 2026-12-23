@@ -10,7 +10,7 @@ from .manifest import Manifest
 class Assets:
 	"""Generates tags used to include assets by their compiled path.
 
-	Paths are prefixed with a constant URL prefix that ends in a slash.
+	Generated paths have a constant URL prefix that ends in a slash.
 	"""
 
 	manifest: Manifest
@@ -29,3 +29,12 @@ class Assets:
 
 		href = self.prefix + self.manifest.styles[name]
 		return Markup('<link rel="stylesheet" href="{}">').format(href)
+
+	def font(self, name: str) -> Markup:
+		if name not in self.manifest.fonts:
+			raise EntryNotFoundError(f"font not found: {name}")
+
+		href = self.prefix + self.manifest.fonts[name]
+		return Markup(
+			'<link rel="preload" href="{}" as="font" type="font/woff2" crossorigin>'
+		).format(href)

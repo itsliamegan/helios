@@ -25,6 +25,7 @@ class Compile(Command):
 				Path(root, config.output),
 				config.scripts,
 				config.styles,
+				config.fonts,
 				minify=True,
 				sourcemap=False,
 			)

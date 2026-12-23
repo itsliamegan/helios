@@ -44,6 +44,7 @@ def application(
 					Path("public", "assets"),
 					scripts=[],
 					styles=[],
+					fonts=[],
 				)
 			)
 		)

@@ -24,6 +24,7 @@ class Bundler:
 		output: Path,
 		scripts: list[str],
 		styles: list[str],
+		fonts: list[str],
 		*,
 		minify: bool,
 		sourcemap: bool,
@@ -32,8 +33,11 @@ class Bundler:
 			shutil.rmtree(output)
 		output.mkdir(parents=True)
 
-		if not scripts and not styles:
-			return Compiled(manifest=Manifest(scripts={}, styles={}), files=[])
+		if not scripts and not styles and not fonts:
+			return Compiled(
+				manifest=Manifest(scripts={}, styles={}, fonts={}),
+				files=[],
+			)
 
 		esbuild = Path(self.root, "node_modules", ".bin", "esbuild")
 		if not esbuild.exists():
@@ -47,17 +51,23 @@ class Bundler:
 		for name in styles:
 			style_entries[Path(source, "styles", f"{name}.css").resolve()] = name
 
+		font_entries = {}
+		for name in fonts:
+			font_entries[Path(source, "fonts", f"{name}.woff2").resolve()] = name
+
 		with TemporaryDirectory() as directory:
 			metafile = Path(directory, "meta.json")
 
 			command = [str(esbuild)]
-			for entry in [*script_entries, *style_entries]:
+			for entry in [*script_entries, *style_entries, *font_entries]:
 				command.append(str(entry))
 			command.extend(
 				[
 					"--bundle",
 					"--format=esm",
 					"--entry-names=[dir]/[name]-[hash]",
+					"--asset-names=[dir]/[name]-[hash]",
+					"--loader:.woff2=copy",
 					f"--outbase={source}",
 					f"--outdir={output}",
 					f"--metafile={metafile}",
@@ -80,7 +90,7 @@ class Bundler:
 
 			outputs = json.loads(metafile.read_text())["outputs"]
 
-		manifest = Manifest(scripts={}, styles={})
+		manifest = Manifest(scripts={}, styles={}, fonts={})
 		files = []
 		for key, value in outputs.items():
 			# esbuild reports outputs and entry points relative to its working
@@ -91,15 +101,25 @@ class Bundler:
 			if "entryPoint" in value:
 				entry = Path(value["entryPoint"]).resolve()
 
-				# esbuild writes a script's imported stylesheets to a file of
-				# their own, so the script no longer compiles to one file.
+				# esbuild writes a stylesheet imported from a script to a bundle of
+				# its own, which would create a file that the bundler doesn't know
+				# about. Disallow importing a stylesheet from a script.
 				if "cssBundle" in value:
 					raise CompileError(f"script imports a stylesheet: {entry}")
 
 				if entry in script_entries:
+					for imported in value["imports"]:
+						# esbuild leaves a font import handled by the copy loader
+						# intact, so a script that imports it passes the build but
+						# fails at runtime. Disallow importing a font from script.
+						if Path(imported["path"]).suffix == ".woff2":
+							raise CompileError(f"script imports a font: {entry}")
+
 					manifest.scripts[script_entries[entry]] = file.as_posix()
-				else:
+				elif entry in style_entries:
 					manifest.styles[style_entries[entry]] = file.as_posix()
+				else:
+					manifest.fonts[font_entries[entry]] = file.as_posix()
 
 		return Compiled(manifest=manifest, files=sorted(files))
 

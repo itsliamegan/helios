@@ -29,6 +29,7 @@ def assets(_environment: Environment) -> helios.assets.config.Config:
 		output=Path(ROOT_DIR, "public", "assets"),
 		scripts=["main"],
 		styles=["main"],
+		fonts=[],
 	)
 
 
