@@ -17,6 +17,7 @@ def config(directory: Path) -> helios.assets.config.Config:
 		Path(directory, "public", "assets"),
 		scripts=["main"],
 		styles=[],
+		fonts=[],
 	)
 
 
@@ -39,6 +40,7 @@ def test_provider_binds_assets_from_the_manifest():
 		manifest = Manifest(
 			scripts={"main": f"scripts/main-{uuid4().hex}.js"},
 			styles={},
+			fonts={},
 		)
 		assets.manifest.parent.mkdir(parents=True)
 		manifest.save(assets.manifest)

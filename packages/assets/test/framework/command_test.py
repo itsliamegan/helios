@@ -19,6 +19,7 @@ def test_compile_saves_the_manifest_in_the_output_directory():
 		Path("public", "assets"),
 		scripts=[],
 		styles=[],
+		fonts=[],
 	)
 	app = Application(Config(), Router([]), [helios.assets.provider.Provider(assets)])
 
@@ -27,7 +28,7 @@ def test_compile_saves_the_manifest_in_the_output_directory():
 
 		manifest = Manifest.load(Path(directory, "public", "assets", "manifest.json"))
 
-	assert_eq(manifest, Manifest(scripts={}, styles={}))
+	assert_eq(manifest, Manifest(scripts={}, styles={}, fonts={}))
 
 
 def test_compile_fails_without_an_assets_configuration():

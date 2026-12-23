@@ -86,6 +86,7 @@ class Serve(Command):
 				Path(root, config.output),
 				config.scripts,
 				config.styles,
+				config.fonts,
 				minify=False,
 				sourcemap=True,
 			)

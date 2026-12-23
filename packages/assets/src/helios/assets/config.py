@@ -8,6 +8,7 @@ class Config:
 	output: Path
 	scripts: list[str]
 	styles: list[str]
+	fonts: list[str]
 	prefix: str = "/assets/"
 
 	@property

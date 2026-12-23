@@ -1,5 +1,5 @@
 class CompileError(RuntimeError):
-	"""Raised when esbuild fails or a script imports a stylesheet."""
+	"""Raised when esbuild fails or a script imports a stylesheet or a font."""
 
 
 class EntryNotFoundError(LookupError):

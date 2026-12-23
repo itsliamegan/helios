@@ -30,11 +30,15 @@ def test_compiles_nothing_without_entries():
 			output=Path(root, "public", "assets"),
 			scripts=[],
 			styles=[],
+			fonts=[],
 			minify=False,
 			sourcemap=False,
 		)
 
-	assert_eq(compiled, Compiled(manifest=Manifest(scripts={}, styles={}), files=[]))
+	assert_eq(
+		compiled,
+		Compiled(manifest=Manifest(scripts={}, styles={}, fonts={}), files=[]),
+	)
 
 
 def test_empties_output_without_entries():
@@ -51,6 +55,7 @@ def test_empties_output_without_entries():
 			output=output,
 			scripts=[],
 			styles=[],
+			fonts=[],
 			minify=False,
 			sourcemap=False,
 		)
@@ -70,6 +75,7 @@ def test_raises_for_entries_without_esbuild():
 				output=Path(root, "public", "assets"),
 				scripts=["main"],
 				styles=[],
+				fonts=[],
 				minify=False,
 				sourcemap=False,
 			)
@@ -88,6 +94,7 @@ def test_compiles_script_entry():
 			output=output,
 			scripts=["main"],
 			styles=[],
+			fonts=[],
 			minify=False,
 			sourcemap=False,
 		)
@@ -114,6 +121,7 @@ def test_compiles_with_relative_root():
 				output=Path("site", "public", "assets"),
 				scripts=["main"],
 				styles=[],
+				fonts=[],
 				minify=False,
 				sourcemap=False,
 			)
@@ -134,6 +142,7 @@ def test_compiles_style_entry():
 			output=output,
 			scripts=[],
 			styles=["main"],
+			fonts=[],
 			minify=False,
 			sourcemap=False,
 		)
@@ -142,6 +151,62 @@ def test_compiles_style_entry():
 		assert_that(style.startswith("styles/main-"))
 		assert_eq(compiled.files, [Path(style)])
 		assert_in("color: red", Path(output, style).read_text())
+
+
+def test_compiles_font_entry_named_by_stylesheet():
+	with TemporaryDirectory() as directory:
+		root = project(directory)
+		output = Path(root, "public", "assets")
+		contents = uuid4().hex
+		write(Path(root, "assets", "fonts", "inter.woff2"), contents)
+		write(
+			Path(root, "assets", "styles", "main.css"),
+			'@font-face { font-family: "Inter"; src: url("../fonts/inter.woff2"); }',
+		)
+		bundler = Bundler(root)
+
+		compiled = bundler.compile(
+			Path(root, "assets"),
+			output=output,
+			scripts=[],
+			styles=["main"],
+			fonts=["inter"],
+			minify=False,
+			sourcemap=False,
+		)
+
+		style = compiled.manifest.styles["main"]
+		font = compiled.manifest.fonts["inter"]
+		assert_that(font.startswith("fonts/inter-"))
+		assert_eq(compiled.files, [Path(font), Path(style)])
+		assert_eq(Path(output, font).read_text(), contents)
+		assert_in(f"../{font}", Path(output, style).read_text())
+
+
+def test_compiles_font_only_stylesheet_names():
+	with TemporaryDirectory() as directory:
+		root = project(directory)
+		write(Path(root, "assets", "fonts", "inter.woff2"), uuid4().hex)
+		write(
+			Path(root, "assets", "styles", "main.css"),
+			'@font-face { font-family: "Inter"; src: url("../fonts/inter.woff2"); }',
+		)
+		bundler = Bundler(root)
+
+		compiled = bundler.compile(
+			Path(root, "assets"),
+			output=Path(root, "public", "assets"),
+			scripts=[],
+			styles=["main"],
+			fonts=[],
+			minify=False,
+			sourcemap=False,
+		)
+
+	font, style = compiled.files
+	assert_eq(compiled.manifest.fonts, {})
+	assert_eq(style, Path(compiled.manifest.styles["main"]))
+	assert_that(font.match("fonts/inter-*.woff2"))
 
 
 def test_bundles_imported_script():
@@ -164,6 +229,7 @@ def test_bundles_imported_script():
 			output=output,
 			scripts=["main"],
 			styles=[],
+			fonts=[],
 			minify=False,
 			sourcemap=False,
 		)
@@ -183,6 +249,7 @@ def test_writes_source_maps():
 			output=Path(root, "public", "assets"),
 			scripts=["main"],
 			styles=[],
+			fonts=[],
 			minify=False,
 			sourcemap=True,
 		)
@@ -203,6 +270,7 @@ def test_minifies_entries():
 			output=output,
 			scripts=[],
 			styles=["main"],
+			fonts=[],
 			minify=True,
 			sourcemap=False,
 		)
@@ -224,6 +292,29 @@ def test_raises_for_script_importing_stylesheet():
 				output=Path(root, "public", "assets"),
 				scripts=["main"],
 				styles=[],
+				fonts=[],
+				minify=False,
+				sourcemap=False,
+			)
+
+
+def test_raises_for_script_importing_font():
+	with TemporaryDirectory() as directory:
+		root = project(directory)
+		write(
+			Path(root, "assets", "scripts", "main.js"),
+			'import "../fonts/inter.woff2";',
+		)
+		write(Path(root, "assets", "fonts", "inter.woff2"), uuid4().hex)
+		bundler = Bundler(root)
+
+		with assert_raises(CompileError):
+			bundler.compile(
+				Path(root, "assets"),
+				output=Path(root, "public", "assets"),
+				scripts=["main"],
+				styles=[],
+				fonts=[],
 				minify=False,
 				sourcemap=False,
 			)
@@ -241,6 +332,7 @@ def test_raises_for_entry_that_fails_to_compile():
 				output=Path(root, "public", "assets"),
 				scripts=["main"],
 				styles=[],
+				fonts=[],
 				minify=False,
 				sourcemap=False,
 			)

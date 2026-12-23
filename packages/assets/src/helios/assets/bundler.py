@@ -24,6 +24,7 @@ class Bundler:
 		output: Path,
 		scripts: list[str],
 		styles: list[str],
+		fonts: list[str],
 		*,
 		minify: bool,
 		sourcemap: bool,
@@ -32,8 +33,11 @@ class Bundler:
 			shutil.rmtree(output)
 		output.mkdir(parents=True)
 
-		if not scripts and not styles:
-			return Compiled(manifest=Manifest(scripts={}, styles={}), files=[])
+		if not scripts and not styles and not fonts:
+			return Compiled(
+				manifest=Manifest(scripts={}, styles={}, fonts={}),
+				files=[],
+			)
 
 		esbuild = Path(self.root, "node_modules", ".bin", "esbuild")
 		if not esbuild.exists():
@@ -47,17 +51,23 @@ class Bundler:
 		for name in styles:
 			style_entries[Path(source, "styles", f"{name}.css").resolve()] = name
 
+		font_entries = {}
+		for name in fonts:
+			font_entries[Path(source, "fonts", f"{name}.woff2").resolve()] = name
+
 		with TemporaryDirectory() as directory:
 			metafile = Path(directory, "meta.json")
 
 			command = [str(esbuild)]
-			for entry in [*script_entries, *style_entries]:
+			for entry in [*script_entries, *style_entries, *font_entries]:
 				command.append(str(entry))
 			command.extend(
 				[
 					"--bundle",
 					"--format=esm",
 					"--entry-names=[dir]/[name]-[hash]",
+					"--asset-names=[dir]/[name]-[hash]",
+					"--loader:.woff2=copy",
 					f"--outbase={source}",
 					f"--outdir={output}",
 					f"--metafile={metafile}",
@@ -80,7 +90,7 @@ class Bundler:
 
 			outputs = json.loads(metafile.read_text())["outputs"]
 
-		manifest = Manifest(scripts={}, styles={})
+		manifest = Manifest(scripts={}, styles={}, fonts={})
 		files = []
 		for key, value in outputs.items():
 			# esbuild reports outputs and entry points relative to its working
@@ -97,9 +107,17 @@ class Bundler:
 					raise CompileError(f"script imports a stylesheet: {entry}")
 
 				if entry in script_entries:
+					# The copy loader leaves a font's import in the script, and a
+					# browser cannot load a font as a module.
+					for imported in value["imports"]:
+						if Path(imported["path"]).suffix == ".woff2":
+							raise CompileError(f"script imports a font: {entry}")
+
 					manifest.scripts[script_entries[entry]] = file.as_posix()
-				else:
+				elif entry in style_entries:
 					manifest.styles[style_entries[entry]] = file.as_posix()
+				else:
+					manifest.fonts[font_entries[entry]] = file.as_posix()
 
 		return Compiled(manifest=manifest, files=sorted(files))
 
