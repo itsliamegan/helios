@@ -158,10 +158,10 @@ def test_compiles_font_entry_named_by_stylesheet():
 		root = project(directory)
 		output = Path(root, "public", "assets")
 		contents = uuid4().hex
-		write(Path(root, "assets", "fonts", "inter.woff2"), contents)
+		write(Path(root, "assets", "fonts", "arial.woff2"), contents)
 		write(
 			Path(root, "assets", "styles", "main.css"),
-			'@font-face { font-family: "Inter"; src: url("../fonts/inter.woff2"); }',
+			'@font-face { font-family: "Arial"; src: url("../fonts/arial.woff2"); }',
 		)
 		bundler = Bundler(root)
 
@@ -170,14 +170,14 @@ def test_compiles_font_entry_named_by_stylesheet():
 			output=output,
 			scripts=[],
 			styles=["main"],
-			fonts=["inter"],
+			fonts=["arial"],
 			minify=False,
 			sourcemap=False,
 		)
 
 		style = compiled.manifest.styles["main"]
-		font = compiled.manifest.fonts["inter"]
-		assert_that(font.startswith("fonts/inter-"))
+		font = compiled.manifest.fonts["arial"]
+		assert_that(font.startswith("fonts/arial-"))
 		assert_eq(compiled.files, [Path(font), Path(style)])
 		assert_eq(Path(output, font).read_text(), contents)
 		assert_in(f"../{font}", Path(output, style).read_text())
@@ -186,10 +186,10 @@ def test_compiles_font_entry_named_by_stylesheet():
 def test_compiles_font_only_stylesheet_names():
 	with TemporaryDirectory() as directory:
 		root = project(directory)
-		write(Path(root, "assets", "fonts", "inter.woff2"), uuid4().hex)
+		write(Path(root, "assets", "fonts", "arial.woff2"), uuid4().hex)
 		write(
 			Path(root, "assets", "styles", "main.css"),
-			'@font-face { font-family: "Inter"; src: url("../fonts/inter.woff2"); }',
+			'@font-face { font-family: "Arial"; src: url("../fonts/arial.woff2"); }',
 		)
 		bundler = Bundler(root)
 
@@ -206,7 +206,7 @@ def test_compiles_font_only_stylesheet_names():
 	font, style = compiled.files
 	assert_eq(compiled.manifest.fonts, {})
 	assert_eq(style, Path(compiled.manifest.styles["main"]))
-	assert_that(font.match("fonts/inter-*.woff2"))
+	assert_that(font.match("fonts/arial-*.woff2"))
 
 
 def test_bundles_imported_script():
@@ -303,9 +303,9 @@ def test_raises_for_script_importing_font():
 		root = project(directory)
 		write(
 			Path(root, "assets", "scripts", "main.js"),
-			'import "../fonts/inter.woff2";',
+			'import "../fonts/arial.woff2";',
 		)
-		write(Path(root, "assets", "fonts", "inter.woff2"), uuid4().hex)
+		write(Path(root, "assets", "fonts", "arial.woff2"), uuid4().hex)
 		bundler = Bundler(root)
 
 		with assert_raises(CompileError):

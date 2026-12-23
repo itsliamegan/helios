@@ -33,13 +33,13 @@ def test_renders_style_tag():
 
 
 def test_renders_font_tag():
-	path = f"fonts/inter-{uuid4().hex}.woff2"
+	path = f"fonts/arial-{uuid4().hex}.woff2"
 	assets = Assets(
-		Manifest(scripts={}, styles={}, fonts={"inter": path}),
+		Manifest(scripts={}, styles={}, fonts={"arial": path}),
 		prefix="/assets/",
 	)
 
-	tag = assets.font("inter")
+	tag = assets.font("arial")
 
 	assert_eq(
 		tag,

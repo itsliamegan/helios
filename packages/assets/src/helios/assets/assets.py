@@ -10,7 +10,7 @@ from .manifest import Manifest
 class Assets:
 	"""Generates tags used to include assets by their compiled path.
 
-	Paths are prefixed with a constant URL prefix that ends in a slash.
+	Generated paths have a constant URL prefix that ends in a slash.
 	"""
 
 	manifest: Manifest

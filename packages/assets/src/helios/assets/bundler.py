@@ -101,15 +101,17 @@ class Bundler:
 			if "entryPoint" in value:
 				entry = Path(value["entryPoint"]).resolve()
 
-				# esbuild writes a script's imported stylesheets to a file of
-				# their own, so the script no longer compiles to one file.
+				# esbuild writes a stylesheet imported from a script to a bundle of
+				# its own, which would create a file that the bundler doesn't know
+				# about. Disallow importing a stylesheet from a script.
 				if "cssBundle" in value:
 					raise CompileError(f"script imports a stylesheet: {entry}")
 
 				if entry in script_entries:
-					# The copy loader leaves a font's import in the script, and a
-					# browser cannot load a font as a module.
 					for imported in value["imports"]:
+						# esbuild leaves a font import handled by the copy loader
+						# intact, so a script that imports it passes the build but
+						# fails at runtime. Disallow importing a font from script.
 						if Path(imported["path"]).suffix == ".woff2":
 							raise CompileError(f"script imports a font: {entry}")
 
