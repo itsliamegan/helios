@@ -95,6 +95,14 @@ def test_rejects_a_boolean_for_an_integer_column():
 		Post(views=True)
 
 
+def test_rejects_an_integer_for_a_float_column():
+	class Post(Model):
+		rating: float
+
+	with assert_raises(ModelError):
+		Post(rating=4)
+
+
 def test_rejects_a_json_value_of_the_wrong_outer_type():
 	class Post(Model):
 		metadata: JSON[dict[str, Any]]
