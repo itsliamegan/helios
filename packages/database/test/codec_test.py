@@ -7,7 +7,18 @@ from luna.test.assertion import (
 )
 
 from helios import url
-from helios.database.codec import Bool, Codec, Date, Int, Scalar, Str, URL, UUID, encode
+from helios.database.codec import (
+	Bool,
+	Codec,
+	Date,
+	Float,
+	Int,
+	Scalar,
+	Str,
+	URL,
+	UUID,
+	encode,
+)
 
 
 def test_round_trips_scalar_codecs():
@@ -16,6 +27,7 @@ def test_round_trips_scalar_codecs():
 
 	assert_eq(Str().decode(Str().encode("title")), "title")
 	assert_eq(Int().decode(Int().encode(3)), 3)
+	assert_eq(Float().decode(Float().encode(4.5)), 4.5)
 	assert_eq(UUID().decode(UUID().encode(identifier)), identifier)
 	assert_eq(str(URL().decode(URL().encode(link))), str(link))
 
@@ -32,6 +44,16 @@ def test_distinguishes_integers_and_booleans():
 		Bool().decode(2)
 	with assert_raises(TypeError):
 		Bool().decode(True)
+
+
+def test_refuses_to_encode_nan():
+	with assert_raises(ValueError):
+		Float().encode(float("nan"))
+
+
+def test_refuses_to_decode_an_integer_as_a_float():
+	with assert_raises(TypeError):
+		Float().decode(4)
 
 
 def test_requires_canonical_uuid_text():

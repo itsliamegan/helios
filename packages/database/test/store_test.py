@@ -147,6 +147,38 @@ def test_crud_and_scalar_round_trip():
 			second_connection.close()
 
 
+def test_round_trips_a_whole_number_float():
+	class Post(Model):
+		table = "posts"
+
+		rating: float
+
+	with TemporaryDirectory() as directory:
+		path = Path(directory, "app.sqlite")
+		create_database(
+			path,
+			"""
+			CREATE TABLE posts (
+				id TEXT PRIMARY KEY,
+				created_at TEXT NOT NULL,
+				rating REAL NOT NULL
+			);
+			""",
+		)
+		connection = Connection.open(path)
+		registry = Registry()
+		registry.model(Post)
+		store = Store(connection, registry)
+		try:
+			created = store.create(Post, rating=3.0)
+			found = store.find_one(Post, created.id)
+
+			assert_is_instance(found.rating, float)
+			assert_eq(found.rating, 3.0)
+		finally:
+			connection.close()
+
+
 def test_find_by_matches_the_equivalent_query():
 	with TemporaryDirectory() as directory:
 		path = Path(directory, "app.sqlite")

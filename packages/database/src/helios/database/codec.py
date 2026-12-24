@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import UTC, datetime
 import json
+import math
 from typing import Any, ClassVar, TypeAliasType
 import uuid
 
@@ -83,6 +84,21 @@ class Int(Codec[int]):
 		return value
 
 
+class Float(Codec[float]):
+	converts = float
+
+	def encode(self, value: float) -> Scalar:
+		# SQLite stores NaN as NULL.
+		if math.isnan(value):
+			raise ValueError("expected a number, got NaN")
+		return value
+
+	def decode(self, value: Scalar) -> float:
+		if not isinstance(value, float):
+			raise TypeError(f"expected a float, got {type(value).__name__}")
+		return value
+
+
 class UUID(Text[uuid.UUID]):
 	"""Stores a UUID as canonical text, so equal UUIDs compare equal in SQL."""
 
@@ -149,4 +165,13 @@ class JSONText(Text[Any]):
 		return json.loads(self.text(value))
 
 
-CODECS: list[Codec[Any]] = [Str(), Bool(), Int(), UUID(), Date(), URL(), JSONText()]
+CODECS: list[Codec[Any]] = [
+	Str(),
+	Bool(),
+	Int(),
+	Float(),
+	UUID(),
+	Date(),
+	URL(),
+	JSONText(),
+]
