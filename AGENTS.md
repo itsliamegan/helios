@@ -26,7 +26,9 @@ CI runs the tests, linter, and type checker on every pull request.
   types such as `Attribute[str]`, and do not give one of them a different
   declaration style.
 - A `Model`, `Form`, or `Component` subclass lists exactly one base, the
-  framework base. Share behavior by composition.
+  framework base. A `Model` subclass may instead list an abstract model,
+  declared with `abstract=True`, which holds behavior and no columns or
+  relationships. Otherwise, share behavior by composition.
 - Keyed classes such as `Session`, `Headers`, `Input`, and `Query` are not
   `Mapping`s. Write `__contains__(self, name: object)` by hand rather than
   inheriting the mapping API.

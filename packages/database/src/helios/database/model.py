@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from luna.declarative import (
 	Declaration,
 	check_init_keywords,
+	check_no_declarations,
 	check_reserved_names,
 	check_single_base,
 	declarations,
@@ -38,6 +39,9 @@ class Model:
 	`has_one_variant`. An annotation can name a type declared later, because
 	each attribute resolves on first use.
 
+	A subclass created with `abstract=True` holds behavior for other models to
+	inherit. It cannot declare columns or relationships.
+
 	Attributes are read-only; writes must be performed through the `Store`. A
 	model built by its constructor is never stored and has no `created_at`.
 
@@ -48,14 +52,18 @@ class Model:
 	table: ClassVar[str] = ""
 	columns: ClassVar[Columns] = Columns({})
 	relationships: ClassVar[Relationships] = Relationships({})
+	_abstract: ClassVar[bool] = False
 
 	id: UUID = generated()
 	created_at: datetime = generated()
 
-	def __init_subclass__(cls, **keywords: Any):
+	def __init_subclass__(cls, *, abstract: bool = False, **keywords: Any):
 		super().__init_subclass__(**keywords)
+		cls._abstract = abstract
 		check_single_base(cls, Model, ModelError)
 		check_reserved_names(cls, Model, METADATA, ModelError)
+		if abstract:
+			check_no_declarations(cls, ModelError)
 		declare_attributes(cls)
 
 	def __init__(self, **columns: Any):

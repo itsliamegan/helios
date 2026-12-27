@@ -9,7 +9,7 @@ from luna.test.assertion import (
 	assert_raises,
 )
 
-from helios.database import JSON, Model, ModelError, generated
+from helios.database import JSON, Model, ModelError, generated, has_many
 
 
 def test_constructs_model_with_table_defaults_and_nulls():
@@ -212,6 +212,37 @@ def test_rejects_subclassing_a_model():
 
 		class Post(Content):
 			table = "posts"
+
+
+def test_inherits_behavior_from_an_abstract_model():
+	class Content(Model, abstract=True):
+		def path(self) -> str:
+			return f"/{self.table}/{self.id}"
+
+	class Post(Content):
+		table = "posts"
+		title: str
+
+	post = Post(title="Intro")
+
+	assert_eq(post.path(), f"/posts/{post.id}")
+
+
+def test_rejects_columns_on_an_abstract_model():
+	with assert_raises(ModelError):
+
+		class Content(Model, abstract=True):
+			title: str
+
+
+def test_rejects_relationships_on_an_abstract_model():
+	class Comment(Model):
+		post_id: UUID
+
+	with assert_raises(ModelError):
+
+		class Content(Model, abstract=True):
+			comments: list[Comment] = has_many("post_id")
 
 
 def test_rejects_redeclaring_model_attributes():
